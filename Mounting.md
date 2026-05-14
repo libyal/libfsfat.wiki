@@ -1,5 +1,5 @@
 # Introduction
-To mount None you can use fsfatmount.
+To mount a File Allocation Table (FAT) file system volume you can use fsfatmount.
 
 There is support for the following back-ends:
 
@@ -9,6 +9,32 @@ There is support for the following back-ends:
 
 To build fsfatmount see [Building](https://github.com/libyal/libfsfat/wiki/Building).
 
+# Mounting
+To mount a FAT volume you can either:
+
+* mount it directly from a device file;
+* mount it directly our of a RAW storage media image at a certain offset.
+
+To mount directly from a device file:
+```
+fsfatmount /dev/sda2 /mnt/fuse
+```
+
+To mount directly our of a RAW storage media image at a certain offset:
+```
+fsfatmount -o 524288 image.raw /mnt/fuse
+```
+
+Note that fsfatmount takes an offset in bytes if you're copying the output from mmls multiply by the sector size:
+```
+fsfatmount -o $(( 1024 * 512 )) image.raw /mnt/fuse
+```
+
+This will expose a file system contained in the FAT volume.
+```
+/mnt/fuse/fsfat1
+```
+
 If you get the error:
 ```
 No sub system to mount FSFAT.
@@ -17,8 +43,25 @@ No sub system to mount FSFAT.
 That means fuse was not detected when building the fsfattools, check if you have fuse-dev installed and if ./configure is able to detect it.
 The last part of the ./configure output shows you this in an overview.
 
+## Obtaining the volume offset
+There are several ways to obtain the volume offset.
+
+* Linux fdisk
+* mmls of the [SleuthKit](http://www.sleuthkit.org)
+
+### Linux fdisk
+On Linux you can run fdisk with the list option (-l):
+```
+sudo fdisk -l /dev/sda
+```
+
+Or directly on a partitioned RAW storage media image file:
+```
+fdisk -l image.raw
+```
+
 ## Why is /mnt/fuse not accessible as root
-By default fuse prevents root access to the mount point when None is mounted.
+By default fuse prevents root access to the mount point when a FAT volume is mounted.
 To enable this functionality first check the fuse documentation.
 
 Make sure the fuse configuration file:
@@ -33,7 +76,20 @@ user_allow_other
 
 Pass "allow_root" to the fuse sub system using the fsfatmount -X option:
 ```
-fsfatmount -X allow_root None /mnt/fuse
+fsfatmount -X allow_root image.raw /mnt/fuse
+```
+
+## Windows
+To mount a FAT volume on Windows:
+```
+fsfatmount -o 524288 image.raw x:
+```
+
+At the moment the fsfatmount keeps a hold on the console.
+
+This will expose a file system contained in the FAT volume.
+```
+X:\FSFAT1
 ```
 
 # Unmounting
