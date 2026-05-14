@@ -32,7 +32,7 @@ fsfatmount -o $(( 1024 * 512 )) image.raw /mnt/fuse
 
 This will expose a file system contained in the FAT volume.
 ```
-/mnt/fuse/fsfat1
+/mnt/fuse/config.sys
 ```
 
 If you get the error:
@@ -89,7 +89,7 @@ At the moment the fsfatmount keeps a hold on the console.
 
 This will expose a file system contained in the FAT volume.
 ```
-X:\FSFAT1
+X:\config.sys
 ```
 
 # Unmounting
